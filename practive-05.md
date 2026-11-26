@@ -66,16 +66,16 @@ sequenceDiagram
 ### 图 2：恢复旧会话与新建会话的对照
 
 ```mermaid
-flowchart LR
-    done["A 阶段结束<br/>已读取 handoff.txt 并得到启动命令"]
+flowchart TB
+    done["A 阶段结束：已读取 handoff.txt 并得到启动命令"]
 
     subgraph resume["恢复旧会话（-c）"]
         direction TB
-        r_start["退出并重新启动<br/>node ... cli.js -c"]
+        r_start["退出 Pi 后重新启动<br/>node ... cli.js -c"]
         r_parse["解析 --continue<br/>创建 SessionManager"]
-        r_restore["continueRecent() 加载最近会话的 JSONL<br/>恢复 A 阶段历史消息与工具结果"]
-        r_prompt["提交 README 启动说明提问"]
-        r_request["模型请求：恢复的历史消息 + 本轮提问"]
+        r_restore["打开 A 阶段保存的会话文件<br/>恢复历史消息与工具结果"]
+        r_prompt["输入：“请起草 README 的启动说明”"]
+        r_request["请求模型：恢复的历史消息<br/>+ 本轮提问"]
         r_answer["回答包含完整启动命令<br/>未再次调用 read 工具"]
 
         r_start --> r_parse --> r_restore --> r_prompt --> r_request --> r_answer
@@ -84,10 +84,10 @@ flowchart LR
     subgraph fresh["新建会话（/new）"]
         direction TB
         n_start["输入 /new"]
-        n_route["interactive-mode.ts 调用 runtimeHost.newSession()"]
-        n_empty["创建新 SessionManager<br/>历史消息为空"]
-        n_prompt["提交相同 README 启动说明提问"]
-        n_request["模型请求：只有本轮提问"]
+        n_route["interactive-mode.ts 调用<br/>runtimeHost.newSession()"]
+        n_empty["创建新 SessionManager<br/>聊天历史为空"]
+        n_prompt["输入完全相同的提问：<br/>“请起草 README 的启动说明”"]
+        n_request["请求模型：本轮提问<br/>不包含 A 阶段的启动命令"]
         n_answer["说明不知道交接单内容<br/>要求用户补充启动命令；未调用工具"]
 
         n_start --> n_route --> n_empty --> n_prompt --> n_request --> n_answer
@@ -95,6 +95,5 @@ flowchart LR
 
     done --> r_start
     done --> n_start
-    r_request -.-> common["共同点：本轮提问都会进入模型请求；<br/>恢复会话带历史，新会话不带历史。"]
-    n_request -.-> common
 ```
+
